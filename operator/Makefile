@@ -62,6 +62,16 @@ fmt: ## Run go fmt against code.
 vet: ## Run go vet against code.
 	go vet ./...
 
+.PHONY: verify-go-mod-vendor
+verify-go-mod-vendor: ## Verify go.mod, go.sum, and vendor/ are in sync.
+	go mod tidy
+	go mod vendor
+	@if [ -n "$$(git status --porcelain -- go.mod go.sum vendor/)" ]; then \
+		echo "ERROR: go.mod, go.sum, or vendor/ is out of sync; run 'go mod tidy && go mod vendor':"; \
+		git status --porcelain -- go.mod go.sum vendor/; \
+		exit 1; \
+	fi
+
 .PHONY: test
 test: manifests generate fmt vet ## Run tests.
 	go test ./... -coverprofile cover.out
